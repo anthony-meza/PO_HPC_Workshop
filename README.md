@@ -1,82 +1,144 @@
-# WHOI Physical Oceanography Poseidon Workshop
-This repository will contain all relevant information related to using parallel and distributed data analysis on the Poseidon @ WHOI (Woods Hole Oceanographic Institution). This repository will specifically go over Dask, xarray and requesting resources on Poseidon and your local machine. 
+# WHOI Physical Oceanography HPC Workshop
 
-The workshop will be held on October 3rd, 2024 and will be co-taught by Katy Abbott and Anthony Meza. 
+This repository holds the materials from a workshop on parallel and distributed data analysis on WHOI's (Woods Hole Oceanographic Institution) high-performance computing cluster. It covers Dask, xarray, and requesting resources on the cluster and on your local machine.
 
-The workshop schedule can be found here: https://docs.google.com/document/d/1vHl_ZYNNWhaYK6h4Y93NFcOhk0zmLGbmzrVpsnM5Zi8/edit?usp=sharing
+The workshop was held on October 3, 2024, and was co-taught by Katy Abbott and Anthony Meza. It originally ran on the Poseidon cluster, and the materials have since been updated for Hydra.
 
-Our slides can be found here: https://docs.google.com/presentation/d/18fEL94cLxcA-prOxSrREmxWVYxIGuB8MrO2ymTiV2Sc/edit?usp=sharing
-### Workshop Overview, Goals and Prerequisites: 
+- Workshop schedule: https://docs.google.com/document/d/1vHl_ZYNNWhaYK6h4Y93NFcOhk0zmLGbmzrVpsnM5Zi8/edit?usp=sharing
+- Slides: https://docs.google.com/presentation/d/18fEL94cLxcA-prOxSrREmxWVYxIGuB8MrO2ymTiV2Sc/edit?usp=sharing
 
-This workshop assumes knowledge of some basic programming concepts including variable declaration, boolean operators, loops, lists, dictionaries, conditionals and functions. This workshop will use **Python**. If you need to brush up on any of these concepts in Python, the WHOI Python Carpentries workshop website is a good place to start. 
+## Overview, goals and prerequisites
 
-The goal of this workshop will be to provide attendees with an introduction to plotting and processing geophysical data stored in tabular (e.g. CSVs) or hierarchical (e.g. NetCDFs) formats. In particular, we will cover: 
+The workshop assumes familiarity with basic programming concepts, including variables, boolean operators, loops, lists, dictionaries, conditionals and functions. It uses **Python**. If you need to brush up on these concepts, the WHOI Python Carpentries workshop website is a good place to start.
+
+The goal is to introduce plotting and processing geophysical data stored in tabular (e.g. CSV) or hierarchical (e.g. netCDF) formats. In particular, the materials cover:
 
 - Using Dask for parallel computing
-- Leveraging xarray for handling multi-dimensional arrays
-- Requesting resources on the Poseidon cluster
-- Setting up your local machine for compatibility with Poseidon
+- Using xarray to handle multi-dimensional arrays
+- Requesting resources on the Hydra cluster
+- Setting up your local machine to work with Hydra
 
-### Why Python for distributed competing? 
-Python is not the only language that provides distributed computing tools. However, based on our experience Python has the most mature and accessible tools for big data exploration and visualization _in the climate sciences_. Other languages such as MATLAB, Julia, and R offer similar tools to process geospatial data, but none are as complete as those in Python. Many scientific analysis codes are now being written exclusively in Python so we hope that understanding the basic functions that make up these codes will be worthwhile!
+### Why Python for distributed computing?
+Python is not the only language with distributed computing tools. In our experience, though, Python has the most mature and accessible tools for exploring and visualizing large datasets _in the climate sciences_. MATLAB, Julia and R offer similar tools for geospatial data, but none are as complete as those in Python. Many scientific analysis codes are now written entirely in Python, so we hope that understanding the basic building blocks of these codes will be worthwhile!
 
+## What's in this repository
 
-# Table of Contents
+| Path | Contents |
+|---|---|
+| `workshop_examples/01_sst_trends.ipynb` | xarray basics: SST climatology, anomalies and linear trends |
+| `workshop_examples/02_era5_wind_pressure.ipynb` | Starting a Dask cluster on Hydra and correlating ERA5 wind speed with surface pressure |
+| `workshop_examples/*_exercise.ipynb` | The same two notebooks with blanks for you to fill in |
+| `examples/` | Extra examples: animations, band-pass filtering, ocean basin masks, regridding and seawater density |
+| `data/` | The SST dataset used in the first notebook |
+| `environment.yml` | The Python environment for all notebooks |
+| `whoi_hpc_setup.sh` | Installs Miniforge and the environment on Hydra |
+| `run_jupyter_on_whoi_hpc.sh` | Batch script that starts JupyterLab on a Hydra compute node |
+| `dask_config/` | Dask dashboard setting that the setup script copies to `~/.config/dask/` |
+| `quick_login.sh` | Stops ssh from asking for your password at every login. Run it on your Mac or Linux laptop: `bash quick_login.sh your.username` |
+| `resources.md` | Tips and links for tmux, Slurm, HPC, xarray and Dask |
 
-1. [Installing Miniforge On Poseidon](#installing-miniforge-on-poseidon)
-2. [Spinning up a Jupyter notebook ](#running-a-remote-jupyter-notebook)
+## Table of contents
 
-## Installing Miniforge on Poseidon
-We have already created a script for you which installs ``micromamba`` and the packages necessary to participate in the workshop. 
-To download the script, log in to Poseidon from Terminal (if using Mac/Linux) or Powershell (Windows)
+1. [Installing Miniforge on Hydra](#installing-miniforge-on-hydra)
+2. [Running a remote Jupyter notebook](#running-a-remote-jupyter-notebook)
+3. [Running the notebooks on your own computer](#running-the-notebooks-on-your-own-computer)
 
-`
-ssh -XY username@poseidon.whoi.edu
-`
+## Installing Miniforge on Hydra
 
-Once logged in, confirm you are in your home directory 
+The setup script installs Miniforge and creates an environment called `hpc_tutorial` with every package the notebooks need. It also registers the environment as a Jupyter kernel and adds a Dask configuration file for the dashboard.
 
-`cd ~
-`
+1. Log in to Hydra from Terminal (Mac/Linux) or PowerShell (Windows), replacing `username` with your WHOI username:
 
-Next, download the Miniforge script
+   ```bash
+   ssh username@hydra.whoi.edu
+   ```
 
-`
-wget https://raw.githubusercontent.com/anthony-meza/WHOI-PO-HPC/refs/heads/official_pilot_workshop/poseidon_setup.sh
-`
+2. Clone this repository into your home directory and move into it. This copies the scripts, notebooks and data to Hydra.
 
-Finally, to initialize the installation type the following command
+   ```bash
+   cd ~
+   git clone -b main https://github.com/anthony-meza/PO_HPC_Workshop.git
+   cd PO_HPC_Workshop
+   ```
 
-`
-sh poseidon_setup.sh
-`
+3. Run the setup script. The installation takes several minutes.
 
-To check whether your installation succesfully run 
+   ```bash
+   sh whoi_hpc_setup.sh
+   ```
 
-`
-source ~/.bash_profile
-`
+4. Load the new shell settings and activate the environment. If both commands run without errors, the installation worked.
 
-`
-mamba
-`
+   ```bash
+   source ~/.bashrc
+   conda activate hpc_tutorial
+   ```
 
 ## Running a remote Jupyter notebook
 
-Running a Jupyter notebook on Poseidon requires you to create an SSH tunnel from Poseidon to your personal computer. Instructions depend on whether you're using Mac/Linux or Windows. Below are instructions for both. 
+To use a Jupyter notebook running on Hydra, you start JupyterLab on a compute node with a batch job, then create an SSH tunnel from your own computer to that node. The steps differ for Mac/Linux and Windows.
+
+First, on Hydra, open `run_jupyter_on_whoi_hpc.sh` in the cloned repository with a text editor and change `--mail-user=user@whoi.edu` to your own email address. JupyterLab starts in the folder you submit the job from, so submit it from the repository folder to see the notebooks.
 
 ### On Mac/Linux
-To make sure you're able to start a Jupyter notebook from Poseidon and then access the remote server through ssh tunneling, follow these steps:
 
-1. ssh into Poseidon, copy the script `run_jupyter_on_poseidon.sh` to your home directory, change `--mail-user=user@whoi.edu` to your email, and run `sbatch run_jupyter_on_poseidon.sh` on the command line
-2. Check the output from this script, which is piped to `log-jupyter-{jobid}.log`. You can check the job ID by running `mj` (short for my job) to see what jobs of yours are in the queue. Any errors will also be sent to this log.
-3. Copy the line that has a format like `ssh -N -f -L remote-port:remote server:remote-port user@poseidon.whoi.edu`, which show the port the server is running on, and the node it is using on Poseidon. Paste it into a new terminal window on your local machine and run. (See [this screenshot](assets/jupyter_screenshot.jpg) for more details.)
-4. Locate the url in the file `log-jupyter-{jobid}.log` that begins with ``http://127.0.0.1:remote-port....``. Copy this url and paste it into a browser and your notebook should pop up!
+1. On Hydra, submit the batch script from the repository folder:
 
-### On Windows 
-1. Download and install [Putty](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html)
-1. ssh into Poseidon, copy the script `run_jupyter_on_poseidon.sh` to your home directory, change `--mail-user=user@whoi.edu` to your email, and run `sbatch run_jupyter_on_poseidon.sh` on the command line
-2. Check the output from this script, which is piped to `log-jupyter-{jobid}.log`. You can check the job ID by running `mj` (short for my job) to see what jobs of yours are in the queue. Any errors will also be sent to this log.
-3. Use the information from the log output to create a VPN tunnel with Putty (See [this screenshot](assets/jupyter_windows_screenshot.jpg) for more details.)
-4. Start the tunnel by clicking "Open" in Putty
-5. Locate the url in the file `log-jupyter-{jobid}.log` that begins with ``http://127.0.0.1:remote-port....``. Copy this url and paste it into a browser and your notebook should pop up!
+   ```bash
+   cd ~/PO_HPC_Workshop
+   sbatch run_jupyter_on_whoi_hpc.sh
+   ```
+
+2. The job writes its output to `log-jupyter-<jobid>.log` in the repository folder. To find the job ID, list your jobs in the queue:
+
+   ```bash
+   squeue -u $USER
+   ```
+
+   Any errors are also written to this log.
+
+3. Open the log and copy the line that looks like this. It contains the port JupyterLab is running on and the Hydra node it is using:
+
+   ```bash
+   ssh -N -f -L <port>:<node>:<port> username@hydra.whoi.edu
+   ```
+
+   Paste it into a new terminal window on your own computer and run it. See [this screenshot](assets/jupyter_screenshot.jpg) for an example.
+
+4. In the same log, find the URL that begins with `http://127.0.0.1:<port>`. Paste it into a browser on your own computer, and JupyterLab should open.
+
+### On Windows
+
+1. Download and install [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html).
+2. On Hydra, submit the batch script from the repository folder:
+
+   ```bash
+   cd ~/PO_HPC_Workshop
+   sbatch run_jupyter_on_whoi_hpc.sh
+   ```
+
+3. The job writes its output to `log-jupyter-<jobid>.log` in the repository folder. To find the job ID, list your jobs in the queue:
+
+   ```bash
+   squeue -u $USER
+   ```
+
+   Any errors are also written to this log.
+
+4. Use the node and port listed in the log to set up an SSH tunnel in PuTTY. See [this screenshot](assets/jupyter_windows_screenshot.jpg) for an example.
+5. Start the tunnel by clicking **Open** in PuTTY.
+6. In the log, find the URL that begins with `http://127.0.0.1:<port>`. Paste it into a browser on your own computer, and JupyterLab should open.
+
+In JupyterLab, choose the `hpc_tutorial` kernel when you open a notebook.
+
+## Running the notebooks on your own computer
+
+With [Miniforge](https://github.com/conda-forge/miniforge) installed, create the same environment locally from the repository folder:
+
+```bash
+mamba env create -f environment.yml
+conda activate hpc_tutorial
+jupyter lab
+```
+
+`01_sst_trends.ipynb`, `examples/ocean_basin_masks.ipynb` and `examples/regridding_era5.ipynb` run on any computer with internet access. The other notebooks either start a Dask cluster on Hydra or read ERA5 and GLORYS files from `/proj`, so they need Hydra.

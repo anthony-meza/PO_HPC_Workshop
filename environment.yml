@@ -1,0 +1,43 @@
+# Environment for the workshop and example notebooks.
+# Create it with:  mamba env create -f environment.yml
+name: hpc_tutorial
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  # core analysis
+  - numpy
+  - pandas
+  - scipy
+  - xarray
+  - dask
+  - dask-jobqueue
+  - netcdf4
+  - bottleneck
+  - zarr
+  # ocean and climate tools
+  - xesmf
+  - gsw
+  - xhistogram
+  - geopy
+  - regionmask<0.12  # xmip.regionmask.merged_mask passes lon_name, which regionmask 0.12 removed
+  - xmip
+  - copernicusmarine
+  # plotting and animation
+  - matplotlib
+  - cartopy
+  - cmocean
+  - xmovie
+  - ffmpeg
+  # remote data (examples/regridding_era5.ipynb reads ERA5 from Google Cloud)
+  - gcsfs
+  # Jupyter
+  - jupyter
+  - jupyterlab
+  - ipykernel
+  - nodejs
+  - dask-labextension
+  - jupyter-resource-usage
+  # other packages from whoi_hpc_setup.sh
+  - pip-tools
+  - fastapi
