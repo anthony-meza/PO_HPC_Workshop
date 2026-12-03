@@ -31,7 +31,7 @@ Python is not the only language with distributed computing tools. In our experie
 | `examples/` | Extra examples: animations, band-pass filtering, ocean basin masks, regridding and seawater density |
 | `data/` | The SST dataset used in the first notebook |
 | `environment.yml` | The Python environment for all notebooks |
-| `whoi_hpc_setup.sh` | Installs Miniforge and the environment on Hydra |
+| `whoi_hpc_setup.sh` | Creates the `hpc_tutorial` environment on Hydra (installs Miniforge only if you have no conda or mamba) |
 | `run_jupyter_on_whoi_hpc.sh` | Batch script that starts JupyterLab on a Hydra compute node |
 | `dask_config/` | Dask dashboard setting that the setup script copies to `~/.config/dask/` |
 | `quick_login.sh` | Stops ssh from asking for your password at every login. Run it on your Mac or Linux laptop: `bash quick_login.sh your.username` |
@@ -39,13 +39,14 @@ Python is not the only language with distributed computing tools. In our experie
 
 ## Table of contents
 
-1. [Installing Miniforge on Hydra](#installing-miniforge-on-hydra)
-2. [Running a remote Jupyter notebook](#running-a-remote-jupyter-notebook)
-3. [Running the notebooks on your own computer](#running-the-notebooks-on-your-own-computer)
+1. [Setting up on Hydra](#setting-up-on-hydra)
+2. [Running the notebooks](#running-the-notebooks)
+   - [Running a remote Jupyter notebook on Hydra](#running-a-remote-jupyter-notebook-on-hydra)
+   - [Running the notebooks on your own computer](#running-the-notebooks-on-your-own-computer)
 
-## Installing Miniforge on Hydra
+## Setting up on Hydra
 
-The setup script installs Miniforge and creates an environment called `hpc_tutorial` with every package the notebooks need. It also registers the environment as a Jupyter kernel and adds a Dask configuration file for the dashboard.
+The setup script creates an environment called `hpc_tutorial` with every package the notebooks need. It uses the `mamba` or `conda` you already have, and installs Miniforge only if you have neither. It also registers the environment as a Jupyter kernel and adds a Dask configuration file for the dashboard.
 
 1. Log in to Hydra from Terminal (Mac/Linux) or PowerShell (Windows), replacing `username` with your WHOI username:
 
@@ -74,13 +75,17 @@ The setup script installs Miniforge and creates an environment called `hpc_tutor
    conda activate hpc_tutorial
    ```
 
-## Running a remote Jupyter notebook
+## Running the notebooks
+
+You can run the notebooks on Hydra through JupyterLab, or on your own computer.
+
+### Running a remote Jupyter notebook on Hydra
 
 To use a Jupyter notebook running on Hydra, you start JupyterLab on a compute node with a batch job, then create an SSH tunnel from your own computer to that node. The steps differ for Mac/Linux and Windows.
 
 First, on Hydra, open `run_jupyter_on_whoi_hpc.sh` in the cloned repository with a text editor and change `--mail-user=user@whoi.edu` to your own email address. JupyterLab starts in the folder you submit the job from, so submit it from the repository folder to see the notebooks.
 
-### On Mac/Linux
+#### On Mac/Linux
 
 1. On Hydra, submit the batch script from the repository folder:
 
@@ -107,7 +112,7 @@ First, on Hydra, open `run_jupyter_on_whoi_hpc.sh` in the cloned repository with
 
 4. In the same log, find the URL that begins with `http://127.0.0.1:<port>`. Paste it into a browser on your own computer, and JupyterLab should open.
 
-### On Windows
+#### On Windows
 
 1. Download and install [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html).
 2. On Hydra, submit the batch script from the repository folder:
@@ -131,7 +136,7 @@ First, on Hydra, open `run_jupyter_on_whoi_hpc.sh` in the cloned repository with
 
 In JupyterLab, choose the `hpc_tutorial` kernel when you open a notebook.
 
-## Running the notebooks on your own computer
+### Running the notebooks on your own computer
 
 With [Miniforge](https://github.com/conda-forge/miniforge) installed, create the same environment locally from the repository folder:
 
